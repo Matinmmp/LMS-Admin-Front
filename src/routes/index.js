@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import CategoryPage from '../pages/category/Page'
+import ListPage from '../pages/academy/ListPage'
 
 const Dashboard = lazy(() => import('../pages/protected/Dashboard'))
 const Welcome = lazy(() => import('../pages/protected/Welcome'))
@@ -12,7 +13,7 @@ const routes = [
         component: Dashboard, // view rendered
     },
     {
-        path: '/category', // the url
+        path: '/categories', // the url
         component: CategoryPage, // view rendered
     },
     {
@@ -22,6 +23,10 @@ const routes = [
     {
         path: '/transactions',
         component: Transactions,
+    },
+    {
+        path: '/academies',
+        component: ListPage,
     },
 ]
 

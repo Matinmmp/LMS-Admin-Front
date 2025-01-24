@@ -15,7 +15,7 @@ const routes = [
         name: 'Dashboard',
     },
     {
-        path: '/app/category', // url
+        path: '/app/categories', // url
         icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
         name: 'Category', // name that appear in Sidebar
     },
@@ -24,7 +24,25 @@ const routes = [
         icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
         name: 'Transactions', // name that appear in Sidebar
     },
-   
+
+    {
+        path: '', //no url needed as this has submenu
+        icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component
+        name: 'Academy', // name that appear in Sidebar
+        submenu: [
+            {
+                path: '/app/academies',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Acadmies',
+            },
+            {
+                path: '/app/academies/add',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Add',
+            },
+        ]
+    },
+
     {
         path: '', //no url needed as this has submenu
         icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component

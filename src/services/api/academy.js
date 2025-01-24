@@ -1,4 +1,19 @@
-// import publicAxios from "../instance/publiceAxios"
+import { customFetch } from "../fetcher";
+
+export const GetCategories = async () => {
+    try {
+        const data = await customFetch(`/academies`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        }
+        );
+        return await data;
+    } catch (error) {
+        return error
+    }
+
+}
+
 
 // export const GetAcademies = async () => {
 //     return (await (publicAxios.get('academies'))).data

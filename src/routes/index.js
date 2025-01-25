@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import CategoryPage from '../pages/category/Page'
 import ListPage from '../pages/academy/ListPage'
+import Addpage from '../pages/academy/AddPage'
 
 const Dashboard = lazy(() => import('../pages/protected/Dashboard'))
 const Welcome = lazy(() => import('../pages/protected/Welcome'))
@@ -28,6 +29,11 @@ const routes = [
         path: '/academies',
         component: ListPage,
     },
+    {
+        path: '/academies/add',
+        component: Addpage,
+    },
+    
 ]
 
 export default routes

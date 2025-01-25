@@ -10,7 +10,6 @@ export async function customFetch(url, options) {
 
 
     let response = await fetch(BASE_URL + url, options);
-    console.log(response)
     
     // اگر توکن منقضی شده باشد
     if (response.status === 401) {

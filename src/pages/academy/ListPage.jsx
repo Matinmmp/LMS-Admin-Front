@@ -1,5 +1,4 @@
 import { setPageTitle } from '../../features/common/headerSlice';
-import moment from "moment"
 import { useEffect, useState } from "react"
 import { useDispatch } from "react-redux"
 import TitleCard from "../../components/Cards/TitleCard"
@@ -7,8 +6,9 @@ import { RECENT_TRANSACTIONS } from "../../utils/dummyData"
 import FunnelIcon from '@heroicons/react/24/outline/FunnelIcon'
 import XMarkIcon from '@heroicons/react/24/outline/XMarkIcon'
 import SearchBar from "../../components/Input/SearchBar"
-import { GetCategories } from '../../services/api/academy';
-import { useQuery } from '@tanstack/react-query';
+import { DeleteAcademy, GetAcademies } from '../../services/api/academy';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import TrashIcon from '@heroicons/react/24/outline/TrashIcon';
 
 const TopSideButtons = ({ removeFilter, applyFilter, applySearch }) => {
 
@@ -57,12 +57,12 @@ const TopSideButtons = ({ removeFilter, applyFilter, applySearch }) => {
 
 function ListPage() {
     const dispatch = useDispatch()
-    const academyQuery = useQuery({ queryKey: ['academies'], queryFn: GetCategories });
+    const academyQuery = useQuery({ queryKey: ['academies'], queryFn: GetAcademies });
 
     const [trans, setTrans] = useState(RECENT_TRANSACTIONS)
 
     useEffect(() => {
-        dispatch(setPageTitle({ title: "Transactions1asdf" }))
+        dispatch(setPageTitle({ title: "Academies" }))
     }, [])
 
     const removeFilter = () => {
@@ -83,10 +83,24 @@ function ListPage() {
     }
 
     useEffect(() => {
-        if (academyQuery?.data?.acadmeies)
-            setTrans(academyQuery?.data?.acadmeies)
-    }, [academyQuery.data])
+        if (academyQuery?.data?.academies?.length && academyQuery.isSuccess) {
+            setTrans(academyQuery?.data?.academies)
 
+        }
+    }, [academyQuery.isLoading])
+
+    const queryClient = useQueryClient();
+
+    const deleteAcademy = useMutation({
+        mutationFn: (id) => DeleteAcademy(id),
+        onSuccess: async () => await queryClient.invalidateQueries({ queryKey: ['academies'] })
+    })
+
+    const deleteAc = (id) => {
+        const con = window.confirm("Do you really want to delete?");
+        if (con)
+            deleteAcademy.mutate(id)
+    }
 
     return (
         <TitleCard title="Recent Transactions" topMargin="mt-2" TopSideButtons={<TopSideButtons applySearch={applySearch} applyFilter={applyFilter} removeFilter={removeFilter} />}>
@@ -124,7 +138,11 @@ function ListPage() {
                                         <td>
                                             {acadmey?.totalTeachers}
                                         </td>
-
+                                        <td>
+                                            <button className="btn bg-error btn-square btn-ghost" onClick={() => deleteAc(acadmey?._id)}>
+                                                <TrashIcon className="w-5 text-black" />
+                                            </button>
+                                        </td>
                                     </tr>
                                 )
                             })

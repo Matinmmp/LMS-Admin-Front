@@ -73,7 +73,7 @@ function CategoryPage() {
 
                                 <th></th>
                             </tr>
-                        </thead>
+                         </thead>
                         <tbody>
                             {
                                 categoryQuery?.data?.categories?.map((cat, index) => {

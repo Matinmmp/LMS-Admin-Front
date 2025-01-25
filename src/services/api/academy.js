@@ -1,28 +1,30 @@
 import { customFetch } from "../fetcher";
 
-export const GetCategories = async () => {
-    try {
-        const data = await customFetch(`/academies`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        }
-        );
-        return await data;
-    } catch (error) {
-        return error
+export const GetAcademies = async () => {
+
+    const data = await customFetch(`/academies`, {
+        method: 'GET',
     }
+    );
+    return await data;
 
 }
 
+export const CreateAcademy = async (data) => {
+    const res = await customFetch(`/create-academy`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }
+    );
+    return await res;
 
-// export const GetAcademies = async () => {
-//     return (await (publicAxios.get('academies'))).data
-// }
+}
 
-// export const CreateAcademy = async (data: { engName: string, faName: string, tags: string, description?: string, longDescription: string, avatar: string }) => {
-//     return (await (publicAxios.post('create-academy', data))).data
-// }
-
-// export const DeleteAcademy = async (id: string) => {
-//     return (await (publicAxios.get(`delete-academy/${id}`))).data
-// }
+export const DeleteAcademy = async (id) => {
+    const res = await customFetch(`/delete-academy/${id}`, {
+        method: 'GET',
+    }
+    );
+    return await res;
+}

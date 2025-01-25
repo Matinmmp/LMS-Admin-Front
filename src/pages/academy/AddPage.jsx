@@ -25,7 +25,7 @@ const schema = yup.object({
     }),
 }).required();
 
-function Addpage() {
+function AddPage() {
     const dispatch = useDispatch();
     let navigate = useNavigate();
     const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(schema) });
@@ -176,4 +176,4 @@ function Addpage() {
     );
 }
 
-export default Addpage;
+export default AddPage;

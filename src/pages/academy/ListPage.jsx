@@ -70,13 +70,13 @@ function ListPage() {
     }
 
     const applyFilter = (params) => {
-        let filteredTransactions = academyQuery?.data?.acadmeies?.filter((t) => { return t?.location == params })
+        let filteredTransactions = academyQuery?.data?.academies?.filter((t) => { return t?.location == params })
         setTrans(filteredTransactions)
     }
 
     // Search according to name
     const applySearch = (value) => {
-        let filteredTransactions = academyQuery?.data?.acadmeies?.filter((t) => {
+        let filteredTransactions = academyQuery?.data?.academies?.filter((t) => {
             return t.engName.toLowerCase().includes(value.toLowerCase()) || t.engName.toLowerCase().includes(value.toLowerCase())
         })
         setTrans(filteredTransactions)

@@ -46,6 +46,24 @@ const routes = [
     {
         path: '', //no url needed as this has submenu
         icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component
+        name: 'Teacher', // name that appear in Sidebar
+        submenu: [
+            {
+                path: '/app/teachers',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Teachers',
+            },
+            {
+                path: '/app/teachers/add',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Add',
+            },
+        ]
+    },
+
+    {
+        path: '', //no url needed as this has submenu
+        icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component
         name: 'Settings', // name that appear in Sidebar
         submenu: [
 

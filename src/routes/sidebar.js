@@ -64,16 +64,22 @@ const routes = [
     {
         path: '', //no url needed as this has submenu
         icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component
-        name: 'Settings', // name that appear in Sidebar
+        name: 'Course', // name that appear in Sidebar
         submenu: [
-
             {
-                path: '/app/settings-billing',
+                path: '/app/courses',
                 icon: <WalletIcon className={submenuIconClasses} />,
-                name: 'Billing',
+                name: 'Courses',
+            },
+            {
+                path: '/app/courses/add',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Add',
             },
         ]
     },
+
+   
 ]
 
 export default routes

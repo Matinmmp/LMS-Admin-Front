@@ -10,6 +10,7 @@ import { DeleteAcademy, GetAcademies } from '../../services/api/academy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import TrashIcon from '@heroicons/react/24/outline/TrashIcon';
 import { GetCourses } from '../../services/api/course';
+import { Link } from 'react-router-dom';
 
 const TopSideButtons = ({ removeFilter, applySearch }) => {
 
@@ -105,19 +106,22 @@ function ListPage() {
                                 return (
                                     <tr key={index}>
                                         <td>
-                                            <div className="flex items-center space-x-3">
+                                            <Link to={`/app/courses/edit/${course?._id}`} className="flex items-center space-x-3">
                                                 <div className="avatar">
-                                                    <div className="mask mask-circle w-24 h-16">
-                                                        <img src={course.imageUrl} alt="Avatar" />
+                                                    <div className="mask  w-24 h-16">
+                                                        <img src={course?.thumbnail?.imageUrl} alt="Avatar" />
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold">{course?.Name}</div>
+                                                    <div className="font-bold">{course?.name}</div>
                                                 </div>
-                                            </div>
+                                            </Link>
                                         </td>
                                         <td>
                                             {course?.folderName}
+                                        </td>
+                                        <td>
+                                            {course?.totalLessons}
                                         </td>
                                         <td>
                                             {course?.rating}
@@ -125,9 +129,7 @@ function ListPage() {
                                         <td>
                                             {course?.purchased}
                                         </td>
-                                        <td>
-                                            {course?.totalLessons}
-                                        </td>
+                                        
 
                                         <td>
                                             <button className="btn bg-error btn-square btn-ghost" onClick={() => deleteAc(course?._id)}>

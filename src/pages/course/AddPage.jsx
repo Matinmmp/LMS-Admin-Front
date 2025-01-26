@@ -7,7 +7,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { CreateAcademy, GetAcademies } from '../../services/api/academy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { GetCourses } from '../../services/api/course';
+import { CreateCourse, GetCourses } from '../../services/api/course';
 import { GetCategories } from '../../services/api/category';
 import { GetTeachers } from '../../services/api/teacher';
 
@@ -33,10 +33,10 @@ const schema = yup.object({
     }),//
 
     discount: yup.object({
-        percent: yup.string(),//
-        expireTime: yup.date().min(new Date(), "Date must be in the future"),//
-        usageCount: yup.number(),//
-    }),
+        percent: yup.number().nullable().notRequired(),
+        expireTime: yup.date().nullable().notRequired(),
+        usageCount: yup.number().nullable().notRequired(),
+    }).notRequired(),
 
     createDate: yup.date().required("createDate date is required"),// // تاریخی که این کورس توی سایت اضافه شده
     endDate: yup.date().required("endDate date is required"),//  // تاریخی که این کورس توی سایت تموم شده
@@ -60,13 +60,20 @@ function AddPage() {
     const [academyId, setAcademyId] = useState("");
     const [teacherId, setTeacherId] = useState("");
 
-    // const [parentCategoryId, setParentCategoryId] = useState("");
-
 
 
     const dispatch = useDispatch();
     let navigate = useNavigate();
-    const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(schema) });
+    const { register, control, handleSubmit, formState: { errors } } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            discount: {
+                percent: null,
+                expireTime: null,
+                usageCount: null,
+            }
+        }
+    });
     const [tags, setTags] = useState([]);
     const [avatar, setAvatar] = useState(null);
     const queryClient = useQueryClient();
@@ -75,7 +82,7 @@ function AddPage() {
     const [selectedCourses, setSelectedCourses] = useState([]);
     const [isCourseOpen, setIsCourseOpen] = useState(false);
     const handleSelectCourse = (item) => {
-        if (!selectedCourses.some((selected) => selected.id === item.id)) {
+        if (!selectedCourses.some((selected) => selected._id === item._id)) {
             setSelectedCourses([...selectedCourses, item]);
         }
         setIsCourseOpen(false); // بستن لیست پس از انتخاب
@@ -89,7 +96,7 @@ function AddPage() {
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [isCateOpen, setIsCatOpen] = useState(false);
     const handleSelectCategory = (item) => {
-        if (!selectedCategories.some((selected) => selected.id === item.id)) {
+        if (!selectedCategories.some((selected) => selected._id === item._id)) {
             setSelectedCategories([...selectedCategories, item]);
         }
         setIsCatOpen(false); // بستن لیست پس از انتخاب
@@ -133,13 +140,13 @@ function AddPage() {
     };
 
 
-    const postAcademy = useMutation({
-        mutationFn: (data) => CreateAcademy(data),
+    const postCourse = useMutation({
+        mutationFn: (data) => CreateCourse(data),
 
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['academies'] })
-            dispatch(showNotification({ message: "New Academy Added!", status: 1 }));
-            navigate("/app/academies");
+            await queryClient.invalidateQueries({ queryKey: ['courses'] })
+            dispatch(showNotification({ message: "New Course Added!", status: 1 }));
+            navigate("/app/courses");
         },
         onError: () => {
             dispatch(showNotification({ message: "Error", status: 0 }))
@@ -152,8 +159,19 @@ function AddPage() {
     }, [dispatch]);
 
     const onSubmit = (data) => {
-        // console.log({ ...data, tags, avatar });
-        postAcademy.mutate({ ...data, tags, avatar });
+        // console.log({
+        //     ...data, tags, thumbnail: avatar, academyId, teacherId,
+        //     relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : []
+        //     , categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
+        //     , links, files
+        // });
+
+        postCourse.mutate({
+            ...data, tags, thumbnail: avatar, academyId, teacherId,
+            relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : []
+            , categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
+            , links, files
+        });
     };
 
     const handleAddTag = () => {
@@ -263,19 +281,19 @@ function AddPage() {
                 <div className='flex items-center gap-2'>
                     <label className="form-control w-full">
                         <div className="label label-text">Percent</div>
-                        <input type="number" placeholder="percent" className="input input-bordered w-full input-info" {...register("percent")} />
+                        <input type="number" placeholder="percent" className="input input-bordered w-full input-info" {...register("discount.percent")} />
                         {errors.percent && <p className="text-red-500">{errors.percent.message}</p>}
                     </label>
 
                     <label className="form-control w-full">
                         <div className="label label-text">Expire Time</div>
-                        <input type="datetime-local" placeholder="expireTime" className="input input-bordered w-full input-info" {...register("expireTime")} />
+                        <input type="datetime-local" placeholder="expireTime" className="input input-bordered w-full input-info" {...register("discount.expireTime")} />
                         {errors.expireTime && <p className="text-red-500">{errors.expireTime.message}</p>}
                     </label>
 
                     <label className="form-control w-full">
                         <div className="label label-text">Usage Count</div>
-                        <input type="number" placeholder="usageCount" className="input input-bordered w-full input-info" {...register("usageCount")} />
+                        <input type="number" placeholder="usageCount" className="input input-bordered w-full input-info" {...register("discount.usageCount")} />
                         {errors.usageCount && <p className="text-red-500">{errors.usageCount.message}</p>}
                     </label>
                 </div>

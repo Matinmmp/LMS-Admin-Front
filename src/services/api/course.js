@@ -10,21 +10,34 @@ export const GetCourses = async () => {
 
 }
 
-// export const CreateAcademy = async (data) => {
-//     const res = await customFetch(`/create-academy`, {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify(data)
-//     }
-//     );
-//     return await res;
+export const CreateCourse = async (data) => {
+    const res = await customFetch(`/create-course`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }
+    );
+    return await res;
 
-// }
+}
 
-// export const DeleteAcademy = async (id) => {
-//     const res = await customFetch(`/delete-academy/${id}`, {
-//         method: 'GET',
-//     }
-//     );
-//     return await res;
-// }
+export const EditCourse = async (data,id) => {
+    const res = await customFetch(`/edit-course/${id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }
+    );
+    return await res;
+
+}
+
+export const GetCourseById = async (id) => {
+    const res = await customFetch(`/get-course/${id}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    }
+    );
+    return await res;
+
+}

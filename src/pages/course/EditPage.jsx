@@ -4,6 +4,7 @@ import EditCourseInfo from "../../components/Course/EditCourseInfo";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
 import Section from "../../components/Course/Section/Section";
+import Lesson from "../../components/Course/Lesson/Lesson";
 
 
 function EditPage() {
@@ -24,14 +25,14 @@ function EditPage() {
 
                 <input type="radio" name="my_tabs_2" role="tab" className="tab min-w-max" aria-label="Sections" onClick={() => setTab(1)} />
                 {tab === 1 &&
-                    <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6">
+                    <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6 px-2">
                         <Section />
                     </div>}
 
                 <input type="radio" name="my_tabs_2" role="tab" className="tab min-w-max" aria-label="Lessons" onClick={() => setTab(2)} />
                 {tab === 2 &&
                     <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6">
-                        Lessons
+                        <Lesson id={id} />
                     </div>}
 
             </div>

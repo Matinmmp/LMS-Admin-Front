@@ -19,11 +19,6 @@ const routes = [
         icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
         name: 'Category', // name that appear in Sidebar
     },
-    {
-        path: '/app/transactions', // url
-        icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
-        name: 'Transactions', // name that appear in Sidebar
-    },
 
     {
         path: '', //no url needed as this has submenu

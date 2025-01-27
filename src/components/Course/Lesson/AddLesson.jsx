@@ -1,0 +1,283 @@
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { setPageTitle, showNotification } from "../../../features/common/headerSlice";
+import { AddSection as AddSectionFun, GetSectionByCourseId } from '../../../services/api/course'
+
+const schema = yup.object({
+    lessonTitle: yup.string().required("lessonTitle is required"),//
+    lessonLength: yup.number(),//
+    order: yup.number(),//
+    info: yup.string(),//
+    warning: yup.string(),//
+    error: yup.string(),//
+    isFree: yup.boolean().notRequired(),//
+    lessonType: yup.string().oneOf(["video", "quiz", "text", "file"], "Invalid lesson type").required("lessonType is required"),//
+    lessonFiles: yup.object({
+        fileTitle: yup.string().required("File Title is required"),//
+        fileName: yup.string().required("File Name is required"),//
+        description: yup.string()
+    }),//
+
+}).required();
+
+
+function AddLesson({ id }) {
+
+    const sectionQuery = useQuery({ queryKey: ['sections'], queryFn: () => GetSectionByCourseId(id) });
+    const [active, setActive] = useState(0);
+    const [section, setSection] = useState(null);
+    const { register, control, handleSubmit, formState: { errors }, setValue } = useForm({ resolver: yupResolver(schema) });
+    const dispatch = useDispatch();
+
+    const queryClient = useQueryClient();
+
+    const [links, setLinks] = useState([{ title: "", url: "" }])
+    const handleAddLink = () => {
+        setLinks([...links, { title: "", url: "" }]);
+    };
+    // حذف یک لینک
+    const handleRemoveLink = (index) => {
+        const newLinks = links.filter((_, i) => i !== index);
+        setLinks(newLinks);
+    };
+    const handleLinkChange = (index, field, value) => {
+        const newLinks = [...links];
+        newLinks[index][field] = value;
+        setLinks(newLinks);
+    };
+
+    const [files, setFiles] = useState([{ fileTitle: '', fileName: '' }])
+    const handleAddFile = () => {
+        setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);
+    };
+    // حذف یک فایل
+    const handleRemoveFile = (index) => {
+        const newFiles = files.filter((_, i) => i !== index);
+        setFiles(newFiles);
+    };
+    const handleFileChange = (index, field, value) => {
+        const newFiles = [...files];
+        newFiles[index][field] = value;
+        setFiles(newFiles);
+    };
+
+
+    const addSection = useMutation({
+        mutationFn: (data) => AddSectionFun(data),
+
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['sections'] })
+            dispatch(showNotification({ message: "Section Add", status: 1 }));
+        },
+        onError: (e) => {
+            console.log(e)
+            dispatch(showNotification({ message: "Error", status: 0 }))
+        }
+    })
+
+    useEffect(() => {
+        dispatch(setPageTitle({ title: "Add Lesson" }));
+    }, [dispatch]);
+
+    const onSubmit = (data) => {
+        // console.log({...data, links, files, id});
+        addSection.mutate({ ...data, lessonLinks: links, attachedFile: files, id });
+    };
+
+    useEffect(() => {
+        if (!sectionQuery?.isLoading || sectionQuery?.isSuccess || !sectionQuery?.data?.sections?.length) {
+            const section = sectionQuery?.data?.sections[active];
+            setSection(section)
+        }
+    }, [active, sectionQuery?.isLoading])
+
+    return (
+        <div className="flex gap-4">
+            <ul className="menu flex flex-col !flex-nowrap bg-base-200 min-w-[25rem] max-h-[30rem] overflow-y-scroll p-4 rounded-md">
+                {
+                    sectionQuery?.data?.sections?.map((section, index) =>
+                        <li key={index} onClick={() => setActive(index)}>
+                            <a className={`${index === active ? 'active' : ''} flex`}>
+                                <span className="badge badge-primary p-2">
+                                    {index + 1}
+                                </span>
+                                <p>{section?.sectionName}</p>
+                            </a>
+                        </li>
+                    )
+                }
+            </ul>
+            <div className="w-full">
+                <p className="text-primary text-xl font-semibold">{section?.sectionName}</p>
+                <form onSubmit={handleSubmit(onSubmit)} className='mt-8 flex flex-col gap-4'>
+
+                    {/* lessonTitle */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Lesson Title</div>
+                        <input type="text" placeholder="lessonTitle" className="input input-bordered w-full input-info" {...register("lessonTitle")} />
+                        {errors.lessonTitle && <p className="text-red-500">{errors.lessonTitle.message}</p>}
+                    </label>
+
+                    {/* Lesson Type Dropdown */}
+                    <div className="form-control mb-4">
+                        <label className="label">
+                            <span className="label-text">Lesson Type</span>
+                        </label>
+                        <select
+                            className="select select-bordered w-full"
+                            {...register("lessonType")}
+                        >
+                            <option value="" disabled>Select lesson type</option>
+                            <option value="video">Video</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="text">Text</option>
+                            <option value="file">File</option>
+                        </select>
+                        {errors.lessonType && <p className="text-red-500 text-sm mt-1">{errors.lessonType.message}</p>}
+                    </div>
+
+                    {/* Lesson Main File */}
+                    <div className="p-4 border-info rounded-sm border-2">
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">File Name</div>
+                            <input type="text" placeholder="File Name" className="input input-bordered w-full input-info" {...register("lessonFiles?.fileName")} />
+                            {errors?.lessonFiles?.fileName && <p className="text-red-500">{errors?.lessonFiles?.fileName?.message}</p>}
+                        </label>
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">File Title</div>
+                            <input type="text" placeholder="File Title" className="input input-bordered w-full input-info" {...register("lessonFiles?.fileTitle")} />
+                            {errors?.lessonFiles?.fileTitle && <p className="text-red-500">{errors?.lessonFiles?.fileTitle?.message}</p>}
+                        </label>
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">Description</div>
+                            <input type="text" placeholder="Description" className="input input-bordered w-full input-info" {...register("lessonFiles?.description")} />
+                            {errors?.lessonFiles?.description && <p className="text-red-500">{errors?.lessonFiles?.description?.message}</p>}
+                        </label>
+
+                    </div>
+
+
+                    <div className='flex items-center gap-4'>
+
+                        {/* isFree */}
+                        <div className="form-control">
+                            <label className="cursor-pointer label">
+                                <span className="label-text">Is Free</span>
+                                <input type="checkbox" className="checkbox checkbox-primary" {...register("isFree")} />
+                            </label>
+                        </div>
+
+                    </div>
+
+                    {/* order */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Order</div>
+                        <input type="number" placeholder="order" className="input input-bordered w-full input-info" {...register("order")} />
+                        {errors.order && <p className="text-red-500">{errors.order.message}</p>}
+                    </label>
+
+
+                    {/* lessonLength */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Lesson Length</div>
+                        <input type="number" placeholder="lessonLength" className="input input-bordered w-full input-info" {...register("lessonLength")} />
+                        {errors.lessonLength && <p className="text-red-500">{errors.lessonLength.message}</p>}
+                    </label>
+
+                    {/* links */}
+                    <div className="mt-6 space-y-4">
+                        {/* دکمه اضافه کردن لینک جدید */}
+                        <button type="button" className="btn  btn-primary" onClick={handleAddLink}>
+                            Add Link
+                        </button>
+
+                        {/* لیست لینک‌ها */}
+                        {links?.map((link, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                                {/* فیلد تایتل */}
+                                <input type="text" placeholder="عنوان" className="input input-bordered w-full"
+                                    value={link.title} onChange={(e) => handleLinkChange(index, "title", e.target.value)} />
+
+                                {/* فیلد URL */}
+                                <input type="text" placeholder="لینک" className="input input-bordered w-full"
+                                    value={link.url} onChange={(e) => handleLinkChange(index, "url", e.target.value)} />
+
+                                {/* دکمه حذف لینک */}
+                                <button type="button" className="btn btn-circle btn-sm btn-error" onClick={() => handleRemoveLink(index)}>
+                                    &times;
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* files */}
+                    <div className="mt-10 space-y-4">
+                        {/* دکمه اضافه کردن فایل جدید */}
+                        <button type="button" className="btn  btn-primary" onClick={handleAddFile}>
+                            Add File
+                        </button>
+
+                        {/* لیست فایل ها */}
+                        {files?.map((file, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                                {/* فیلد تایتل */}
+                                <input type="text" placeholder="عنوان" className="input input-bordered w-full"
+                                    value={file.fileTitle} onChange={(e) => handleFileChange(index, "fileTitle", e.target.value)} />
+
+                                {/* فیلد URL */}
+                                <input type="text" placeholder="لینک" className="input input-bordered w-full"
+                                    value={file.fileName} onChange={(e) => handleFileChange(index, "fileName", e.target.value)} />
+
+                                <input type="text" placeholder="توضیحات" className="input input-bordered w-full"
+                                    value={file.fileDescription} onChange={(e) => handleFileChange(index, "fileDescription", e.target.value)} />
+
+                                {/* دکمه حذف لینک */}
+                                <button type="button" className="btn btn-circle btn-sm btn-error" onClick={() => handleRemoveFile(index)}>
+                                    &times;
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
+
+
+
+                    {/* info */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Info</div>
+                        <input type="text" placeholder="info" className="input input-bordered w-full input-info" {...register("info")} />
+                        {errors.info && <p className="text-red-500">{errors.info.message}</p>}
+                    </label>
+
+                    {/* warning */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Warning</div>
+                        <input type="text" placeholder="warning" className="input input-bordered w-full input-info" {...register("warning")} />
+                        {errors.warning && <p className="text-red-500">{errors.warning.message}</p>}
+                    </label>
+
+                    {/* error */}
+                    <label className="form-control w-full">
+                        <div className="label label-text">Error</div>
+                        <input type="text" placeholder="error" className="input input-bordered w-full input-info" {...register("error")} />
+                        {errors.error && <p className="text-red-500">{errors.error.message}</p>}
+                    </label>
+
+                    <button type="submit" className="btn btn-primary mt-6">Edit</button>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+export default AddLesson;
+
+
+

@@ -3,9 +3,9 @@ import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { setPageTitle, showNotification } from "../../../features/common/headerSlice";
-// import { EditCourse, GetCourseById, GetCourses } from '../../services/api/course';
+import { AddSection as AddSectionFun } from '../../../services/api/course'
 
 const schema = yup.object({
     sectionName: yup.string().required("sectionName is required"),//
@@ -17,11 +17,9 @@ const schema = yup.object({
     error: yup.string(),//
     isFree: yup.boolean().notRequired(),//
 
-
 }).required();
 
 function AddSection({ id }) {
-    // const courseInfoQuery = useQuery({ queryKey: ['course', id], queryFn: () => GetCourseById(id) });
 
     const { register, control, handleSubmit, formState: { errors }, setValue } = useForm({ resolver: yupResolver(schema) });
     const dispatch = useDispatch();
@@ -59,31 +57,26 @@ function AddSection({ id }) {
         setFiles(newFiles);
     };
 
-    const editCourse = useMutation({
-        mutationFn: (data) => EditCourse(data),
+    const addSection = useMutation({
+        mutationFn: (data) => AddSectionFun(data),
 
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['courses'] })
-            dispatch(showNotification({ message: "= Course Edited!", status: 1 }));
+            await queryClient.invalidateQueries({ queryKey: ['sections'] })
+            dispatch(showNotification({ message: "Section Add", status: 1 }));
         },
-        onError: () => {
+        onError: (e) => {
+            console.log(e)
             dispatch(showNotification({ message: "Error", status: 0 }))
         }
     })
 
     useEffect(() => {
-        dispatch(setPageTitle({ title: "Edit Course" }));
+        dispatch(setPageTitle({ title: "Add Section" }));
     }, [dispatch]);
 
     const onSubmit = (data) => {
-        // console.log({ ...data, tags, thumbnail: avatar, academyId, teacherId, relatedCourses: selectedCourses, categoryIds: selectedCategories, links, files });
-
-        editCourse.mutate({
-            ...data, tags, thumbnail: avatar, academyId, teacherId,
-            relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : []
-            , categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
-            , links, files, id
-        });
+        // console.log({...data, links, files, id});
+        addSection.mutate({ ...data, sectionLinks: links, sectionFiles: files, id });
     };
 
     return (
@@ -130,7 +123,6 @@ function AddSection({ id }) {
                     <input type="number" placeholder="totalLessons" className="input input-bordered w-full input-info" {...register("totalLessons")} />
                     {errors.totalLessons && <p className="text-red-500">{errors.totalLessons.message}</p>}
                 </label>
-
 
 
                 {/* links */}

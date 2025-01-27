@@ -3,6 +3,7 @@ import { Controller } from "react-hook-form";
 import EditCourseInfo from "../../components/Course/EditCourseInfo";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
+import Section from "../../components/Course/Section/Section";
 
 
 function EditPage() {
@@ -15,19 +16,19 @@ function EditPage() {
         <div >
             <div role="tablist" className="tabs tabs-lifted">
 
-                <input type="radio" name="my_tabs_2" role="tab" className="tab" aria-label="Course Info" defaultChecked onClick={()=>setTab(0)}/>
+                <input type="radio" name="my_tabs_2" role="tab" className="tab min-w-max" aria-label="Course Info" defaultChecked onClick={() => setTab(0)} />
                 {tab === 0 &&
                     <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6">
                         <EditCourseInfo id={id} />
                     </div>}
 
-                <input type="radio" name="my_tabs_2" role="tab" className="tab" aria-label="Sections" onClick={()=>setTab(1)}/>
+                <input type="radio" name="my_tabs_2" role="tab" className="tab min-w-max" aria-label="Sections" onClick={() => setTab(1)} />
                 {tab === 1 &&
                     <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6">
-                        Sections
+                        <Section />
                     </div>}
 
-                <input type="radio" name="my_tabs_2" role="tab" className="tab" aria-label="Lessons" onClick={()=>setTab(2)}/>
+                <input type="radio" name="my_tabs_2" role="tab" className="tab min-w-max" aria-label="Lessons" onClick={() => setTab(2)} />
                 {tab === 2 &&
                     <div role="tabpanel" className="tab-content bg-base-100 border-base-300 rounded-box p-6">
                         Lessons

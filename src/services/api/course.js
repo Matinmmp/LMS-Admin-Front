@@ -21,8 +21,9 @@ export const CreateCourse = async (data) => {
 
 }
 
-export const EditCourse = async (data,id) => {
-    const res = await customFetch(`/edit-course/${id}`, {
+export const EditCourse = async (data) => {
+    console.log(data);
+    const res = await customFetch(`/edit-course/${data?.id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)

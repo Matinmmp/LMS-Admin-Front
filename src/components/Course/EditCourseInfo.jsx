@@ -137,7 +137,7 @@ function EditCourseInfo({ id }) {
 
 
     const editCourse = useMutation({
-        mutationFn: (data, id) => EditCourse(data, id),
+        mutationFn: (data) => EditCourse(data),
 
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['courses'] })
@@ -154,14 +154,14 @@ function EditCourseInfo({ id }) {
     }, [dispatch]);
 
     const onSubmit = (data) => {
-        console.log({ ...data, tags, thumbnail: avatar, academyId, teacherId, relatedCourses: selectedCourses, categoryIds: selectedCategories, links, files });
+        // console.log({ ...data, tags, thumbnail: avatar, academyId, teacherId, relatedCourses: selectedCourses, categoryIds: selectedCategories, links, files });
 
         editCourse.mutate({
             ...data, tags, thumbnail: avatar, academyId, teacherId,
             relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : []
             , categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
-            , links, files
-        }, id);
+            , links, files,id
+        });
     };
 
     const handleAddTag = () => {
@@ -214,10 +214,14 @@ function EditCourseInfo({ id }) {
             setValue('seoMeta', data?.seoMeta);
             setValue('discount', data?.discount);
 
+            setValue('discount.expireTime', moment(data?.discount?.expireTime).format("YYYY-MM-DDTHH:mm"));
+
             setValue('createDate', moment(data?.createDate).format("YYYY-MM-DDTHH:mm"));
             setValue('endDate', moment(data?.endDate).format("YYYY-MM-DDTHH:mm"));
             setValue('releaseDate', moment(data?.releaseDate).format("YYYY-MM-DDTHH:mm"));
             setValue('finishDate', moment(data?.finishDate).format("YYYY-MM-DDTHH:mm"));
+            
+
 
             setValue('holeCourseVideos', data?.holeCourseVideos);
             setValue('courseLength', data?.courseLength);
@@ -379,7 +383,7 @@ function EditCourseInfo({ id }) {
                 {/* createDate */}
                 <label className="form-control w-full">
                     <div className="label label-text">تاریخی که این کورس توی سایت اضافه شده</div>
-                    <input onChange={(e) => console.log(e.target.value)} type="datetime-local" placeholder="createDate" className="input input-bordered w-full input-info" />
+                    <input type="datetime-local" placeholder="createDate" className="input input-bordered w-full input-info" {...register("createDate")} />
                     {errors.createDate && <p className="text-red-500">{errors.createDate.message}</p>}
                 </label>
 

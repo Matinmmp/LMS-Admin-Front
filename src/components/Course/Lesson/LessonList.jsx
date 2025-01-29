@@ -1,36 +1,40 @@
-import { useQuery } from "@tanstack/react-query";
-import { EditSectionByCourseId, GetSectionByCourseId } from "../../../services/api/course";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { setPageTitle, showNotification } from "../../../features/common/headerSlice";
-import { AddSection as AddSectionFun } from '../../../services/api/course'
-
+import { AddSection as AddSectionFun, GetSectionByCourseId, AddLesson as AddLessonFun, getSectionsWithLessonsByCourseId, EditLessonById } from '../../../services/api/course'
 
 const schema = yup.object({
-    sectionName: yup.string().required("sectionName is required"),//
-    totalLessons: yup.number(),
-    totalLength: yup.number(),
+    lessonTitle: yup.string().required("lessonTitle is required"),//
+    lessonLength: yup.number(),//
     order: yup.number(),//
     info: yup.string(),//
     warning: yup.string(),//
     error: yup.string(),//
     isFree: yup.boolean().notRequired(),//
+    lessonType: yup.string().oneOf(["video", "quiz", "text", "file"], "Invalid lesson type").required("lessonType is required"),//
+    lessonFile: yup.object({
+        fileTitle: yup.string().required("File Title is required"),//
+        fileName: yup.string().required("File Name is required"),//
+        description: yup.string()
+    }),//
 
 }).required();
 
-function SectionList({ id }) {
+
+function LessonList({ id }) {
+
+    const sectionsLessonsQuery = useQuery({ queryKey: ['sectionswithlessons'], queryFn: () => getSectionsWithLessonsByCourseId(id) });
+    const [active, setActive] = useState(0);
+    const [section, setSection] = useState(null);
+    const [lesson, setLesson] = useState(null);
     const { register, control, handleSubmit, formState: { errors }, setValue } = useForm({ resolver: yupResolver(schema) });
     const dispatch = useDispatch();
+
     const queryClient = useQueryClient();
-
-    const [active, setActive] = useState(0)
-    const [section, setSection] = useState(null);
-    const sectionQuery = useQuery({ queryKey: ['sections'], queryFn: () => GetSectionByCourseId(id) });
-
 
     const [links, setLinks] = useState([{ title: "", url: "" }])
     const handleAddLink = () => {
@@ -47,9 +51,8 @@ function SectionList({ id }) {
         setLinks(newLinks);
     };
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '' }])
+    const [files, setFiles] = useState([{ fileTitle: '', fileName: '', fileDescription: '' }])
     const handleAddFile = () => {
-        console.log('asdf')
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);
     };
     // حذف یک فایل
@@ -63,13 +66,16 @@ function SectionList({ id }) {
         setFiles(newFiles);
     };
 
-    const editSection = useMutation({
-        mutationFn: (data) => EditSectionByCourseId(data),
+
+    const addLesson = useMutation({
+        mutationFn: (data) => EditLessonById(data),
 
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['sections'] })
-            dispatch(showNotification({ message: "Section Edited", status: 1 }));
+            await queryClient.invalidateQueries({ queryKey: ['lessons'] })
+            dispatch(showNotification({ message: "Lesson Add", status: 1 }));
         },
+
         onError: (e) => {
             console.log(e)
             dispatch(showNotification({ message: "Error", status: 0 }))
@@ -77,57 +83,129 @@ function SectionList({ id }) {
     })
 
     useEffect(() => {
-        dispatch(setPageTitle({ title: "Add Section" }));
+        dispatch(setPageTitle({ title: "Lesson List" }));
     }, [dispatch]);
 
     const onSubmit = (data) => {
-        // console.log({ ...data, links, files, sectionId : section?._id, courseId: id });
-        editSection.mutate({ ...data, sectionLinks:links, sectionFiles:files, sectionId : section?._id, courseId: id });
+        addLesson.mutate({ ...data, links: links, attachedFile: files, lessonId: lesson._id });
     };
 
-    useEffect(() => {
-        if (!sectionQuery?.isLoading || sectionQuery?.isSuccess || !sectionQuery?.data?.sections?.length) {
-            const section = sectionQuery?.data?.sections[active];
-            setSection(section)
-            setValue('error', section?.error)
-            setValue('info', section?.info)
-            setValue('warning', section?.warning)
-            setValue('isFree', section?.isFree)
-            setValue('order', section?.order)
-            setValue('sectionName', section?.sectionName)
-            setValue('totalLength', section?.totalLength)
-            setValue('totalLessons', section?.totalLessons)
 
-            setLinks(section?.sectionLinks)
-            setFiles(section?.sectionFiles)
+    const handleLessonClick = (sectionIndex, lessonIndex, index) => {
+        if (!sectionsLessonsQuery?.isLoading && sectionsLessonsQuery?.isSuccess && sectionsLessonsQuery?.data?.sections?.length) {
+            const section = sectionsLessonsQuery?.data?.sections[sectionIndex];
+            const lesson = section?.lessonsList[lessonIndex];
+            setLesson(lesson)
+            setSection(section)
+            setActive(index)
+
+            setValue("error", lesson?.error)
+            setValue("warning", lesson?.warning)
+            setValue("info", lesson?.info)
+            setValue("lessonTitle", lesson?.lessonTitle)
+            setValue("isFree", lesson?.isFree)
+            setValue("lessonType", lesson?.lessonType)
+            setValue("lessonLength", lesson?.lessonLength)
+            setValue("order", lesson?.order)
+
+            setValue("lessonFile.description", lesson?.lessonFile?.description)
+            setValue("lessonFile.fileName", lesson?.lessonFile?.fileName)
+            setValue("lessonFile.fileTitle", lesson?.lessonFile?.fileTitle)
+
+            setFiles(lesson?.attachedFile)
+            setLinks(lesson?.links)
+
         }
-    }, [active, sectionQuery?.isLoading])
+
+    }
 
     return (
-
         <div className="flex gap-4">
             <ul className="menu flex flex-col !flex-nowrap bg-base-200 min-w-[25rem] max-h-[30rem] overflow-y-scroll p-4 rounded-md">
                 {
-                    sectionQuery?.data?.sections?.map((section, index) =>
-                        <li key={index} onClick={() => setActive(index)}>
-                            <a className={`${index === active ? 'active' : ''} flex`}>
-                                <span className="badge badge-primary p-2">
-                                    {index + 1}
-                                </span>
-                                <p>{section?.sectionName}</p>
-                            </a>
-                        </li>
-                    )
+                    !sectionsLessonsQuery?.isLoading && sectionsLessonsQuery?.isSuccess &&
+                    sectionsLessonsQuery?.data?.sections?.map((section, index1) => {
+                        return (
+                            <li >
+                                <details open key={index1}>
+                                    <summary>
+
+                                        <p>{index1 + 1 + " --- " + section?.sectionName}</p>
+
+                                    </summary>
+
+                                    <ul>
+                                        {section?.lessonsList?.map((lesson, index2) => {
+                                            return (
+                                                <li className="text-primary" key={index2}>
+                                                    <a className={`${index1 + index2 === active ? 'active' : ''} cursor-pointer`}
+                                                        onClick={() => handleLessonClick(index1, index2, index1 + index2)}>
+                                                        {lesson?.lessonTitle}
+                                                    </a>
+                                                </li>
+                                            )
+                                        })}
+
+
+                                    </ul>
+                                </details>
+                            </li>
+                        )
+                    })
                 }
+
+
             </ul>
             <div className="w-full">
-                <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
-                    {/* sectionName */}
+                <p className="text-primary text-xl font-semibold">{section?.sectionName}</p>
+                <p className="mt-6 text-primary text-lg font-semibold">{lesson?.lessonTitle}</p>
+
+                <form onSubmit={handleSubmit(onSubmit)} className='mt-8 flex flex-col gap-4'>
+
+                    {/* lessonTitle */}
                     <label className="form-control w-full">
-                        <div className="label label-text">Section Name</div>
-                        <input type="text" placeholder="sectionName" className="input input-bordered w-full input-info" {...register("sectionName")} />
-                        {errors.sectionName && <p className="text-red-500">{errors.sectionName.message}</p>}
+                        <div className="label label-text">Lesson Title</div>
+                        <input type="text" placeholder="lessonTitle" className="input input-bordered w-full input-info" {...register("lessonTitle")} />
+                        {errors.lessonTitle && <p className="text-red-500">{errors.lessonTitle.message}</p>}
                     </label>
+
+                    {/* Lesson Type Dropdown */}
+                    <div className="form-control mb-4">
+                        <label className="label">
+                            <span className="label-text">Lesson Type</span>
+                        </label>
+                        <select className="select select-bordered w-full" {...register("lessonType")}>
+                            <option value="" disabled>Select lesson type</option>
+                            <option value="video">Video</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="text">Text</option>
+                            <option value="file">File</option>
+                        </select>
+                        {errors.lessonType && <p className="text-red-500 text-sm mt-1">{errors.lessonType.message}</p>}
+                    </div>
+
+                    {/* Lesson Main File */}
+                    <div className="p-4 border-info rounded-sm border-2">
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">File Name</div>
+                            <input type="text" placeholder="File Name" className="input input-bordered w-full input-info" {...register("lessonFile.fileName")} />
+                            {errors?.lessonFile?.fileName && <p className="text-red-500">{errors?.lessonFile?.fileName?.message}</p>}
+                        </label>
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">File Title</div>
+                            <input type="text" placeholder="File Title" className="input input-bordered w-full input-info" {...register("lessonFile.fileTitle")} />
+                            {errors?.lessonFile?.fileTitle && <p className="text-red-500">{errors?.lessonFile?.fileTitle?.message}</p>}
+                        </label>
+
+                        <label className="form-control w-full">
+                            <div className="label label-text">Description</div>
+                            <input type="text" placeholder="Description" className="input input-bordered w-full input-info" {...register("lessonFile.description")} />
+                            {errors?.lessonFile?.description && <p className="text-red-500">{errors?.lessonFile?.description?.message}</p>}
+                        </label>
+
+                    </div>
 
 
                     <div className='flex items-center gap-4'>
@@ -150,20 +228,12 @@ function SectionList({ id }) {
                     </label>
 
 
-                    {/* totalLength */}
+                    {/* lessonLength */}
                     <label className="form-control w-full">
-                        <div className="label label-text">Total Length</div>
-                        <input type="number" placeholder="totalLength" className="input input-bordered w-full input-info" {...register("totalLength")} />
-                        {errors.totalLength && <p className="text-red-500">{errors.totalLength.message}</p>}
+                        <div className="label label-text">Lesson Length</div>
+                        <input type="number" placeholder="lessonLength" className="input input-bordered w-full input-info" {...register("lessonLength")} />
+                        {errors.lessonLength && <p className="text-red-500">{errors.lessonLength.message}</p>}
                     </label>
-
-                    {/* totalLessons */}
-                    <label className="form-control w-full">
-                        <div className="label label-text">Total Lessons</div>
-                        <input type="number" placeholder="totalLessons" className="input input-bordered w-full input-info" {...register("totalLessons")} />
-                        {errors.totalLessons && <p className="text-red-500">{errors.totalLessons.message}</p>}
-                    </label>
-
 
                     {/* links */}
                     <div className="mt-6 space-y-4">
@@ -220,7 +290,6 @@ function SectionList({ id }) {
                         ))}
                     </div>
 
-
                     {/* info */}
                     <label className="form-control w-full">
                         <div className="label label-text">Info</div>
@@ -242,15 +311,13 @@ function SectionList({ id }) {
                         {errors.error && <p className="text-red-500">{errors.error.message}</p>}
                     </label>
 
-                    <button type="submit" className="btn btn-primary mt-6">Edit</button>
+                    <button type="submit" className="btn btn-primary mt-6">Edit Lesson</button>
                 </form>
             </div>
-
-
         </div>
     );
 }
 
-export default SectionList;
+export default LessonList;
 
 

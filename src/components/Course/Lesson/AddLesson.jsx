@@ -5,7 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { setPageTitle, showNotification } from "../../../features/common/headerSlice";
-import { AddSection as AddSectionFun, GetSectionByCourseId } from '../../../services/api/course'
+import { AddSection as AddSectionFun, GetSectionByCourseId ,AddLesson as AddLessonFun} from '../../../services/api/course'
 
 const schema = yup.object({
     lessonTitle: yup.string().required("lessonTitle is required"),//
@@ -16,7 +16,7 @@ const schema = yup.object({
     error: yup.string(),//
     isFree: yup.boolean().notRequired(),//
     lessonType: yup.string().oneOf(["video", "quiz", "text", "file"], "Invalid lesson type").required("lessonType is required"),//
-    lessonFiles: yup.object({
+    lessonFile: yup.object({
         fileTitle: yup.string().required("File Title is required"),//
         fileName: yup.string().required("File Name is required"),//
         description: yup.string()
@@ -50,7 +50,7 @@ function AddLesson({ id }) {
         setLinks(newLinks);
     };
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '' }])
+    const [files, setFiles] = useState([{ fileTitle: '', fileName: '', fileDescription: ''  }])
     const handleAddFile = () => {
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);
     };
@@ -66,13 +66,15 @@ function AddLesson({ id }) {
     };
 
 
-    const addSection = useMutation({
-        mutationFn: (data) => AddSectionFun(data),
+    const addLesson = useMutation({
+        mutationFn: (data) => AddLessonFun(data),
 
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['sections'] })
-            dispatch(showNotification({ message: "Section Add", status: 1 }));
+            await queryClient.invalidateQueries({ queryKey: ['lessons'] })
+            dispatch(showNotification({ message: "Lesson Add", status: 1 }));
         },
+
         onError: (e) => {
             console.log(e)
             dispatch(showNotification({ message: "Error", status: 0 }))
@@ -84,12 +86,12 @@ function AddLesson({ id }) {
     }, [dispatch]);
 
     const onSubmit = (data) => {
-        // console.log({...data, links, files, id});
-        addSection.mutate({ ...data, lessonLinks: links, attachedFile: files, id });
+        console.log({ ...data, lessonLinks: links, attachedFile: files, sectionId: section._id });
+        addLesson.mutate({ ...data,links: links, attachedFile: files, sectionId: section._id });
     };
 
     useEffect(() => {
-        if (!sectionQuery?.isLoading || sectionQuery?.isSuccess || !sectionQuery?.data?.sections?.length) {
+        if (!sectionQuery?.isLoading && sectionQuery?.isSuccess && sectionQuery?.data?.sections?.length) {
             const section = sectionQuery?.data?.sections[active];
             setSection(section)
         }
@@ -127,10 +129,7 @@ function AddLesson({ id }) {
                         <label className="label">
                             <span className="label-text">Lesson Type</span>
                         </label>
-                        <select
-                            className="select select-bordered w-full"
-                            {...register("lessonType")}
-                        >
+                        <select className="select select-bordered w-full" {...register("lessonType")}>
                             <option value="" disabled>Select lesson type</option>
                             <option value="video">Video</option>
                             <option value="quiz">Quiz</option>
@@ -145,20 +144,20 @@ function AddLesson({ id }) {
 
                         <label className="form-control w-full">
                             <div className="label label-text">File Name</div>
-                            <input type="text" placeholder="File Name" className="input input-bordered w-full input-info" {...register("lessonFiles?.fileName")} />
-                            {errors?.lessonFiles?.fileName && <p className="text-red-500">{errors?.lessonFiles?.fileName?.message}</p>}
+                            <input type="text" placeholder="File Name" className="input input-bordered w-full input-info" {...register("lessonFile.fileName")} />
+                            {errors?.lessonFile?.fileName && <p className="text-red-500">{errors?.lessonFile?.fileName?.message}</p>}
                         </label>
 
                         <label className="form-control w-full">
                             <div className="label label-text">File Title</div>
-                            <input type="text" placeholder="File Title" className="input input-bordered w-full input-info" {...register("lessonFiles?.fileTitle")} />
-                            {errors?.lessonFiles?.fileTitle && <p className="text-red-500">{errors?.lessonFiles?.fileTitle?.message}</p>}
+                            <input type="text" placeholder="File Title" className="input input-bordered w-full input-info" {...register("lessonFile.fileTitle")} />
+                            {errors?.lessonFile?.fileTitle && <p className="text-red-500">{errors?.lessonFile?.fileTitle?.message}</p>}
                         </label>
 
                         <label className="form-control w-full">
                             <div className="label label-text">Description</div>
-                            <input type="text" placeholder="Description" className="input input-bordered w-full input-info" {...register("lessonFiles?.description")} />
-                            {errors?.lessonFiles?.description && <p className="text-red-500">{errors?.lessonFiles?.description?.message}</p>}
+                            <input type="text" placeholder="Description" className="input input-bordered w-full input-info" {...register("lessonFile.description")} />
+                            {errors?.lessonFile?.description && <p className="text-red-500">{errors?.lessonFile?.description?.message}</p>}
                         </label>
 
                     </div>
@@ -246,9 +245,6 @@ function AddLesson({ id }) {
                         ))}
                     </div>
 
-
-
-
                     {/* info */}
                     <label className="form-control w-full">
                         <div className="label label-text">Info</div>
@@ -270,7 +266,7 @@ function AddLesson({ id }) {
                         {errors.error && <p className="text-red-500">{errors.error.message}</p>}
                     </label>
 
-                    <button type="submit" className="btn btn-primary mt-6">Edit</button>
+                    <button type="submit" className="btn btn-primary mt-6">Add Lesson</button>
                 </form>
             </div>
         </div>

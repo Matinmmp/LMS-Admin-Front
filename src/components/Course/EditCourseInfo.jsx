@@ -34,10 +34,10 @@ const schema = yup.object({
     }),//
 
     discount: yup.object({
-        percent: yup.string(),//
-        expireTime: yup.date().min(new Date(), "Date must be in the future"),//
-        usageCount: yup.number(),//
-    }),
+        percent: yup.number().nullable().notRequired(),
+        expireTime: yup.date().nullable().notRequired(),
+        usageCount: yup.number().nullable().notRequired(),
+    }).notRequired(),
 
     createDate: yup.date().required("createDate date is required"),// // تاریخی که این کورس توی سایت اضافه شده
     endDate: yup.date().required("endDate date is required"),//  // تاریخی که این کورس توی سایت تموم شده
@@ -59,7 +59,16 @@ function EditCourseInfo({ id }) {
     const teacherQuery = useQuery({ queryKey: ['teachers'], queryFn: GetTeachers });
     const academyQuery = useQuery({ queryKey: ['academies'], queryFn: GetAcademies });
     const courseInfoQuery = useQuery({ queryKey: ['course', id], queryFn: () => GetCourseById(id) });
-    const { register, control, handleSubmit, formState: { errors }, setValue } = useForm({ resolver: yupResolver(schema) });
+    const { register, control, handleSubmit, formState: { errors }, setValue } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            discount: {
+                percent: null,
+                expireTime: null,
+                usageCount: null,
+            }
+        }
+    });
 
 
     const [academyId, setAcademyId] = useState("");
@@ -68,7 +77,6 @@ function EditCourseInfo({ id }) {
 
 
     const dispatch = useDispatch();
-    let navigate = useNavigate();
 
     const [tags, setTags] = useState([]);
     const [avatar, setAvatar] = useState(null);
@@ -160,7 +168,7 @@ function EditCourseInfo({ id }) {
             ...data, tags, thumbnail: avatar, academyId, teacherId,
             relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : []
             , categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
-            , links, files,id
+            , links, files, id
         });
     };
 
@@ -212,15 +220,16 @@ function EditCourseInfo({ id }) {
             setValue('error', data?.error);
             setValue('previewVideoUrl', data?.previewVideoUrl);
             setValue('seoMeta', data?.seoMeta);
-            setValue('discount', data?.discount);
 
-            setValue('discount.expireTime', moment(data?.discount?.expireTime).format("YYYY-MM-DDTHH:mm"));
+            setValue('discount.percent', data?.discount?.percent || null);
+            setValue('discount.usageCount', data?.discount?.usageCount || null);
+            setValue('discount.expireTime', data?.discount?.expireTime ? moment(data?.discount?.expireTime).format("YYYY-MM-DDTHH:mm") : null);
 
             setValue('createDate', moment(data?.createDate).format("YYYY-MM-DDTHH:mm"));
             setValue('endDate', moment(data?.endDate).format("YYYY-MM-DDTHH:mm"));
             setValue('releaseDate', moment(data?.releaseDate).format("YYYY-MM-DDTHH:mm"));
             setValue('finishDate', moment(data?.finishDate).format("YYYY-MM-DDTHH:mm"));
-            
+
 
 
             setValue('holeCourseVideos', data?.holeCourseVideos);
@@ -236,6 +245,8 @@ function EditCourseInfo({ id }) {
             setLinks(data?.links)
             setTags(data?.tags)
             setAvatar(data?.thumbnail?.imageUrl)
+
+            console.log('discount',)
 
             if (!categoryQuery?.isError && !categoryQuery?.isLoading && categoryQuery?.isSuccess) {
                 setSelectedCategories(categoryQuery?.data?.categories.filter(item => data?.categoryIds.includes(item._id)))

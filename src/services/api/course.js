@@ -75,3 +75,37 @@ export const EditSectionByCourseId = async (data) => {
     return await res;
 
 }
+
+export const AddLesson = async (data) => {
+    console.log(data);
+    const res = await customFetch(`/add-lesson/${data?.sectionId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }
+    );
+    return await res;
+
+}
+
+export const getSectionsWithLessonsByCourseId = async (id) => {
+    const res = await customFetch(`/get-section_wiht_lessons/${id}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    }
+    );
+    return await res;
+
+}
+
+export const EditLessonById = async (data) => {
+    // console.log(data);
+    const res = await customFetch(`/edit-lesson/${data?.lessonId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }
+    );
+    return await res;
+
+}

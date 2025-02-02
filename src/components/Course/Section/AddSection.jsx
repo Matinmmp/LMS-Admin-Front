@@ -26,7 +26,7 @@ function AddSection({ id }) {
 
     const queryClient = useQueryClient();
 
-    const [links, setLinks] = useState([{ title: "", url: "" }])
+    const [links, setLinks] = useState([])
     const handleAddLink = () => {
         setLinks([...links, { title: "", url: "" }]);
     };
@@ -41,7 +41,7 @@ function AddSection({ id }) {
         setLinks(newLinks);
     };
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '' }])
+    const [files, setFiles] = useState([])
     const handleAddFile = () => {
         console.log('asdf')
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);

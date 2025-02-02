@@ -32,7 +32,7 @@ function SectionList({ id }) {
     const sectionQuery = useQuery({ queryKey: ['sections'], queryFn: () => GetSectionByCourseId(id) });
 
 
-    const [links, setLinks] = useState([{ title: "", url: "" }])
+    const [links, setLinks] = useState([])
     const handleAddLink = () => {
         setLinks([...links, { title: "", url: "" }]);
     };
@@ -47,7 +47,7 @@ function SectionList({ id }) {
         setLinks(newLinks);
     };
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '' }])
+    const [files, setFiles] = useState([])
     const handleAddFile = () => {
         console.log('asdf')
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);

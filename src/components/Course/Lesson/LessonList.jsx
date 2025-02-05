@@ -36,7 +36,7 @@ function LessonList({ id }) {
 
     const queryClient = useQueryClient();
 
-    const [links, setLinks] = useState([{ title: "", url: "" }])
+    const [links, setLinks] = useState([])
     const handleAddLink = () => {
         setLinks([...links, { title: "", url: "" }]);
     };
@@ -51,7 +51,7 @@ function LessonList({ id }) {
         setLinks(newLinks);
     };
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '', fileDescription: '' }])
+    const [files, setFiles] = useState([])
     const handleAddFile = () => {
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);
     };

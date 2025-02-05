@@ -110,7 +110,7 @@ function EditCourseInfo({ id }) {
     };
 
 
-    const [links, setLinks] = useState([{ title: "", url: "" }])
+    const [links, setLinks] = useState([])
     const handleAddLink = () => {
         setLinks([...links, { title: "", url: "" }]);
     };
@@ -127,7 +127,7 @@ function EditCourseInfo({ id }) {
 
 
 
-    const [files, setFiles] = useState([{ fileTitle: '', fileName: '', fileDescription: '' }])
+    const [files, setFiles] = useState([])
     const handleAddFile = () => {
         console.log('asdf')
         setFiles([...files, { fileTitle: '', fileName: '', fileDescription: '' }]);

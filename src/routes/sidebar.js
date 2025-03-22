@@ -14,6 +14,7 @@ const routes = [
         icon: <Squares2X2Icon className={iconClasses} />,
         name: 'Dashboard',
     },
+
     {
         path: '/app/categories', // url
         icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
@@ -72,6 +73,12 @@ const routes = [
                 name: 'Add',
             },
         ]
+    },
+
+    {
+        path: '/app/blogCategories', // url
+        icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
+        name: 'Blog Category', // name that appear in Sidebar
     },
 
    

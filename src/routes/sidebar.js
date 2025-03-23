@@ -80,6 +80,23 @@ const routes = [
         icon: <CurrencyDollarIcon className={iconClasses} />, // icon component
         name: 'Blog Category', // name that appear in Sidebar
     },
+    {
+        path: '', //no url needed as this has submenu
+        icon: <Cog6ToothIcon className={`${iconClasses} inline`} />, // icon component
+        name: 'Blogs', // name that appear in Sidebar
+        submenu: [
+            {
+                path: '/app/blogs',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Blogs',
+            },
+            {
+                path: '/app/blogs/add',
+                icon: <WalletIcon className={submenuIconClasses} />,
+                name: 'Add Blog',
+            },
+        ]
+    },
 
    
 ]

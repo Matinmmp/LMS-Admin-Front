@@ -12,6 +12,8 @@ import ListPageCourse from '../pages/course/ListPage'
 import AddpageCourse from '../pages/course/AddPage'
 import EditPage from '../pages/course/EditPage'
 import BlogCategoryPage from '../pages/blogCategories/Page'
+import AddBLogPage from '../pages/blog/AddBLogPage'
+import ListBlogPage from '../pages/blog/ListBlogPage'
 
 const Dashboard = lazy(() => import('../pages/protected/Dashboard'))
 const Welcome = lazy(() => import('../pages/protected/Welcome'))
@@ -66,6 +68,18 @@ const routes = [
     {
         path: '/blogCategories', // the url
         component: BlogCategoryPage, // view rendered
+    },
+    {
+        path: '/blogs',
+        component: ListBlogPage,
+    },
+    {
+        path: '/blogs/add',
+        component: AddBLogPage,
+    },
+    {
+        path: '/blogs/edit/:id',
+        component: EditPage,
     },
     
 ]

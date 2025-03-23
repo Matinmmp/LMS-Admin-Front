@@ -67,7 +67,7 @@ function BlogCategoryPage() {
                                 categoryQuery?.data?.categories?.map((cat, index) => {
                                     return (
                                         <tr key={index}>
-                                            <td className='w-1/2 text-lg'> <img src={cat?.thumbnail?.imageUrl} alt="Avatar" /></td>
+                                            <td className='w-1/2 text-lg'> <img src={cat?.avatar?.imageUrl} alt="Avatar" /></td>
                                             <td className='w-1/2 text-lg'>{cat?.name}</td>
 
                                             <td>

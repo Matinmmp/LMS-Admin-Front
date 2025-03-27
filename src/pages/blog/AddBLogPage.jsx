@@ -111,9 +111,9 @@ function AddBLogPage() {
     const onSubmit = (data) => {
         postBlog.mutate({
             ...data, tags, thumbnail: avatar,
-            relatedCourses: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : [],
+            relatedCourse: selectedCourses.length ? selectedCourses?.map((item) => item?._id) : [],
             relatedBlogs: selectedBlogs.length ? selectedBlogs?.map((item) => item?._id) : [],
-            categoryIds: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
+            categories: selectedCategories.length ? selectedCategories?.map((item) => item?._id) : []
         });
     };
 
@@ -344,7 +344,7 @@ function AddBLogPage() {
                         <div className="absolute mt-2 w-full bg-base-300 border border-gray-300 rounded-lg shadow-lg z-10">
                             {blogQuery?.data?.blogs?.map((item) => (
                                 <div key={item._id} className="p-2 hover:bg-gray-300 cursor-pointer" onClick={() => handleSelectBlog(item)} >
-                                    {item.name}
+                                    {item.title}
                                 </div>
                             ))}
                         </div>
